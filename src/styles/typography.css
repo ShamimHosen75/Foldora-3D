@@ -1,0 +1,91 @@
+:root {
+  --serif: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  --sans: 'DM Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0.002em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.display {
+  font-family: var(--serif);
+  /* A mid optical size keeps Bodoni's hairlines legible at display sizes. */
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 30;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0;
+}
+.display em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent);
+  text-transform: none;
+  letter-spacing: -0.01em;
+  padding-right: 0.04em;
+}
+.display--hero {
+  font-size: clamp(56px, 7.2vw, 140px);
+}
+.display,
+.display--final {
+  font-size: clamp(46px, 6.2vw, 118px);
+}
+.display--section {
+  font-size: clamp(40px, 5.2vw, 92px);
+  line-height: 0.92;
+  text-transform: none;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.eyebrow__num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+  padding-right: 12px;
+  border-right: 1px solid currentColor;
+  line-height: 1;
+}
+
+.lede {
+  font-size: clamp(14px, 1.05vw, 17px);
+  line-height: 1.65;
+  color: var(--ink-soft);
+  max-width: 34ch;
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
