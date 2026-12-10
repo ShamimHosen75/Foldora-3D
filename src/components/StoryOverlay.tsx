@@ -11,7 +11,7 @@ const FINAL_NOTES = [
   { k: '200°', v: 'Baked at dawn' },
 ]
 
-/** All copy that rides on top of the pinned 3D story. */
+/** All copy that rides on top of the pinned photo story. */
 export function StoryOverlay() {
   const { index } = useScene()
   return (

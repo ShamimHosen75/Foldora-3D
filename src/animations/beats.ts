@@ -1,51 +1,44 @@
 /**
  * The master choreography. Every beat is a [start, end] window on the single
- * pinned-story progress (0..1). Scenes read these so timing can be tuned in
- * one place without touching the 3D components.
+ * pinned-story progress (0..1). The photo stage builds one GSAP timeline from
+ * these windows, so timing can be tuned here without touching the components.
  */
 export const BEATS = {
+  // 01 — arrival
+  heroDrift: [0, 0.1],
+  heroExit: [0.075, 0.125],
   // 02 — ingredients
-  eggToBowl: [0.1, 0.135],
-  eggCrack: [0.135, 0.15],
-  eggOpen: [0.15, 0.172],
-  yolkFall: [0.153, 0.19],
-  shellsAway: [0.168, 0.235],
-  butterToBowl: [0.15, 0.192],
-  butterSplit: [0.19, 0.205],
-  butterFall: [0.2, 0.245],
-  flourStream: [0.212, 0.3],
-  flourMound: [0.225, 0.3],
+  eggsIn: [0.1, 0.15],
+  butterIn: [0.145, 0.195],
+  flourIn: [0.19, 0.245],
+  ingredientsDrift: [0.1, 0.3],
+  ingredientsOut: [0.275, 0.315],
   // 03 — dough
-  mix: [0.3, 0.355],
-  doughLift: [0.372, 0.405],
-  bowlExit: [0.37, 0.425],
-  boardEnter: [0.365, 0.42],
-  doughLand: [0.405, 0.43],
+  doughIn: [0.29, 0.335],
+  doughDrift: [0.29, 0.44],
+  doughOut: [0.4, 0.44],
   // 04 — folding
-  pinIn: [0.43, 0.455],
-  roll: [0.455, 0.51],
-  pinOut: [0.508, 0.53],
-  butterSheet: [0.513, 0.535],
-  foldLeft: [0.535, 0.556],
-  foldRight: [0.556, 0.577],
-  turn: [0.578, 0.602],
-  // 05 — croissant
-  shape: [0.603, 0.648],
-  rise: [0.625, 0.7],
-  boardExit: [0.645, 0.705],
+  rollIn: [0.42, 0.465],
+  foldIn: [0.475, 0.52],
+  layersIn: [0.525, 0.57],
+  foldingDrift: [0.42, 0.62],
+  foldingOut: [0.585, 0.625],
+  // 05 — shape & proof
+  shapeIn: [0.6, 0.64],
+  proofIn: [0.632, 0.67],
+  shapeDrift: [0.6, 0.72],
+  shapeOut: [0.682, 0.715],
   // 06 — oven
   darken: [0.68, 0.725],
-  ovenIn: [0.69, 0.735],
-  toRack: [0.705, 0.75],
+  ovenIn: [0.7, 0.745],
   bake: [0.735, 0.822],
-  steam: [0.75, 0.86],
-  // 07 — reveal
+  bakerIn: [0.748, 0.79],
+  ovenOut: [0.822, 0.862],
   lighten: [0.835, 0.878],
-  ovenOut: [0.835, 0.872],
-  toPlate: [0.85, 0.905],
-  plateIn: [0.845, 0.89],
-  jamIn: [0.872, 0.915],
-  crumbs: [0.89, 0.945],
+  // 07 — reveal
+  revealIn: [0.848, 0.9],
+  jamIn: [0.872, 0.92],
+  revealDrift: [0.848, 1],
 } as const
 
 export type Beat = keyof typeof BEATS

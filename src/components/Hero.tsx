@@ -2,7 +2,7 @@ import { SCENES } from '../data/scenes'
 import { scrollToTarget } from '../animations/scrollTimeline'
 import { TitleLines } from './Title'
 
-/** Scene 01 copy: the hero composition laid over the live 3D stage. */
+/** Scene 01 copy: the hero composition laid over the photo stage. */
 export function Hero({ active }: { active: boolean }) {
   const s = SCENES[0]
   return (
