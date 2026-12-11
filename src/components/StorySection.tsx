@@ -1,3 +1,5 @@
+import { Photo } from './Photo'
+
 const PILLARS = [
   { n: '01', t: 'Quality ingredients', d: 'Cultured butter at 82% fat, free-range eggs and flour stone-milled from a single heritage wheat.' },
   { n: '02', t: 'Patience', d: 'Three days from first mix to first bite. Nothing about a good croissant can be hurried.' },
@@ -16,6 +18,14 @@ export function StorySection() {
         <h2 id="story-title" className="display display--section" data-reveal>
           It&rsquo;s not just about baking. <em>It&rsquo;s about the details.</em>
         </h2>
+        <div className="story__media" aria-hidden="true">
+          <span className="frame frame--arch story__arch" data-reveal>
+            <Photo slug="interior" sizes="(max-width: 820px) 80vw, 34vw" decorative parallax={0.12} />
+          </span>
+          <span className="frame frame--circle story__lens" data-reveal data-reveal-delay={0.15}>
+            <Photo slug="layers" sizes="(max-width: 820px) 40vw, 16vw" decorative parallax={0.18} />
+          </span>
+        </div>
       </div>
       <div className="story__body">
         <p className="story__lead" data-reveal>

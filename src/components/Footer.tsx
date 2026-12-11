@@ -1,6 +1,7 @@
 import { CONTACT, NAV_LINKS } from '../data/navigation'
 import { scrollToTarget } from '../animations/scrollTimeline'
 import { Wordmark } from './Wordmark'
+import { PHOTO_META } from '../data/photoMeta'
 
 export function Footer() {
   return (
@@ -42,6 +43,30 @@ export function Footer() {
       <p className="site-footer__giant" aria-hidden="true">
         Fold<em>ora</em>
       </p>
+      <details className="photo-credits">
+        <summary>Photo credits</summary>
+        <p>
+          Every photograph on this site is a real photo from Wikimedia Commons, used under its free licence. Resized and
+          re-encoded; the croissant cutout was masked by hand.
+        </p>
+        <ul>
+          {Object.values(PHOTO_META).map((m) => (
+            <li key={m.source}>
+              <a href={m.source} rel="noopener" target="_blank">
+                {m.title}
+              </a>{' '}
+              by {m.author},{' '}
+              {m.licenseUrl ? (
+                <a href={m.licenseUrl} rel="license noopener" target="_blank">
+                  {m.license}
+                </a>
+              ) : (
+                m.license
+              )}
+            </li>
+          ))}
+        </ul>
+      </details>
       <div className="site-footer__bottom">
         <span>© {new Date().getFullYear()} Foldora 3D. All rights reserved.</span>
         <a

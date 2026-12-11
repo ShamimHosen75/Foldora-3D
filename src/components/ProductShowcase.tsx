@@ -1,4 +1,5 @@
 import { PRODUCTS } from '../data/products'
+import { Photo } from './Photo'
 
 export function ProductShowcase() {
   return (
@@ -18,7 +19,7 @@ export function ProductShowcase() {
         {PRODUCTS.map((p, i) => (
           <li key={p.id} className="bake-card" data-reveal data-reveal-delay={(i % 3) * 0.08}>
             <figure className="bake-card__media">
-              <img src={p.image} alt={p.alt} loading="lazy" decoding="async" width={900} height={1000} />
+              <Photo slug={p.photo} sizes="(max-width: 820px) 100vw, (max-width: 1100px) 50vw, 33vw" parallax={0.08} />
               <span className="bake-card__index" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
               </span>

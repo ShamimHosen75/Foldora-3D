@@ -1,6 +1,6 @@
 import { Wordmark } from './Wordmark'
 
-/** Minimal intro veil while the 3D chunk boots (usually well under a second). */
+/** Minimal intro veil while the hero photos decode (usually well under a second). */
 export function Loader({ done }: { done: boolean }) {
   return (
     <div className={`loader ${done ? 'is-done' : ''}`} role="status" aria-live="polite" aria-hidden={done}>

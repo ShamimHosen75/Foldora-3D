@@ -8,7 +8,7 @@ gsap.registerPlugin(ScrollTrigger)
 type Listener = (progress: number, sceneIndex: number) => void
 
 /**
- * Shared, mutable story state. The 3D scene reads `progress` every frame
+ * Shared, mutable story state. The photo stage reads `progress` every frame
  * (no React re-renders); DOM overlays subscribe for scene changes.
  */
 export const story = {
@@ -22,8 +22,6 @@ export const story = {
   reducedMotion: false,
   /** Freeze progress (used by ?p= for stills and visual QA). */
   frozen: false,
-  /** Centre the subject (used when rendering stills for the static sections). */
-  frozenCentered: false,
 }
 
 const listeners = new Set<Listener>()
@@ -73,7 +71,6 @@ export const initScroll = () => {
   const frozen = params.get('p')
   if (frozen !== null) {
     story.frozen = true
-    story.frozenCentered = params.has('still')
     story.progress = story.target = Math.min(1, Math.max(0, parseFloat(frozen) || 0))
   }
 
@@ -87,7 +84,7 @@ export const initScroll = () => {
     lenis?.raf(time * 1000)
     story.time = time
     if (!story.frozen) {
-      // Second-order smoothing on top of Lenis keeps the 3D motion silky
+      // Second-order smoothing on top of Lenis keeps the photo motion silky
       // even with trackpads that emit very coarse deltas.
       const k = story.reducedMotion ? 1 : 0.14
       const next = story.progress + (story.target - story.progress) * k
@@ -127,6 +124,24 @@ export const initScroll = () => {
     ),
   )
 
+  // Scroll parallax for photos in the static sections: the image is scaled up
+  // slightly inside its frame and drifts against the scroll direction.
+  const parallax = story.reducedMotion
+    ? []
+    : gsap.utils.toArray<HTMLElement>('[data-parallax]').map((el) => {
+        const k = parseFloat(el.dataset.parallax || '0.1')
+        return gsap.fromTo(
+          el,
+          { yPercent: -k * 50, scale: 1 + k * 1.2 },
+          {
+            yPercent: k * 50,
+            scale: 1 + k * 1.2,
+            ease: 'none',
+            scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
+          },
+        )
+      })
+
   if (story.frozen) {
     requestAnimationFrame(() => {
       const el = document.getElementById('story')
@@ -138,7 +153,7 @@ export const initScroll = () => {
   return () => {
     gsap.ticker.remove(tick)
     trigger.kill()
-    revealTweens.forEach((t) => {
+    ;[...revealTweens, ...parallax].forEach((t) => {
       t.scrollTrigger?.kill()
       t.kill()
     })

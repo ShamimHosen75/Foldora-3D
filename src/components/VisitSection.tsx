@@ -1,3 +1,4 @@
+import { Photo } from './Photo'
 import { CONTACT } from '../data/navigation'
 
 export function VisitSection() {
@@ -14,6 +15,9 @@ export function VisitSection() {
           The first tray comes out as the doors open. Most days the croissants are gone by noon, so set an alarm.
         </p>
       </div>
+      <figure className="visit__photo" data-reveal>
+        <Photo slug="storefront" sizes="100vw" parallax={0.14} />
+      </figure>
       <div className="visit__grid">
         <address className="visit__card" data-reveal>
           <h3>Find us</h3>

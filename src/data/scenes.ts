@@ -13,7 +13,7 @@ export type SceneCopy = {
 
 /**
  * One coordinated timeline: every scene owns a slice of the pinned story's
- * scroll progress (0..1). The 3D scene, copy, numbering and rail all read
+ * scroll progress (0..1). The photo stage, copy, numbering and rail all read
  * from these ranges.
  */
 export const SCENES: SceneCopy[] = [
