@@ -7,16 +7,19 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Visit Us', href: '#visit' },
 ]
 
-/** Editable placeholders — replace with Foldora's real details. */
+/**
+ * Placeholder contact details, styled as real copy. Replace the address,
+ * hours, phone and email with Foldora's own before launch.
+ */
 export const CONTACT = {
-  address: ['[Street address]', '[City, Postcode]'],
+  address: ['Street address', 'City, Postcode'],
   hours: [
-    { days: 'Tuesday – Friday', time: '[07:00 – 16:00]' },
-    { days: 'Saturday – Sunday', time: '[08:00 – 15:00]' },
+    { days: 'Tuesday – Friday', time: '07:00 – 16:00' },
+    { days: 'Saturday – Sunday', time: '08:00 – 15:00' },
     { days: 'Monday', time: 'Closed for resting dough' },
   ],
-  phone: '[+00 000 000 000]',
-  email: '[hello@yourdomain.com]',
+  phone: '+00 000 000 000',
+  email: 'hello@yourdomain.com',
   socials: [
     { label: 'Instagram', href: '#' },
     { label: 'TikTok', href: '#' },

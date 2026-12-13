@@ -124,6 +124,52 @@ export const initScroll = () => {
     ),
   )
 
+  // Mask reveal: framed photos wipe open from the bottom as they enter.
+  const unveils = gsap.utils.toArray<HTMLElement>('[data-unveil]').map((el) =>
+    gsap.fromTo(
+      el,
+      { clipPath: story.reducedMotion ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)' },
+      {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        duration: story.reducedMotion ? 0.01 : 1.5,
+        ease: 'expo.out',
+        delay: parseFloat(el.dataset.unveilDelay || '0'),
+        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+      },
+    ),
+  )
+
+  // Count-up for figures (e.g. "27 layers").
+  const counters = gsap.utils.toArray<HTMLElement>('[data-count]').map((el) => {
+    const end = parseFloat(el.dataset.count || '0')
+    const state = { v: story.reducedMotion ? end : 0 }
+    el.textContent = String(Math.round(state.v))
+    return gsap.to(state, {
+      v: end,
+      duration: story.reducedMotion ? 0.01 : 1.8,
+      ease: 'power2.out',
+      onUpdate: () => {
+        el.textContent = String(Math.round(state.v))
+      },
+      scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+    })
+  })
+
+  // Rising letters (footer wordmark): each glyph slides up out of a mask.
+  const risers = gsap.utils.toArray<HTMLElement>('[data-rise]').map((el) =>
+    gsap.fromTo(
+      el.querySelectorAll('[data-rise-char]'),
+      { yPercent: story.reducedMotion ? 0 : 105 },
+      {
+        yPercent: 0,
+        duration: story.reducedMotion ? 0.01 : 1.4,
+        ease: 'expo.out',
+        stagger: 0.06,
+        scrollTrigger: { trigger: el, start: 'top 95%', once: true },
+      },
+    ),
+  )
+
   // Scroll parallax for photos in the static sections: the image is scaled up
   // slightly inside its frame and drifts against the scroll direction.
   const parallax = story.reducedMotion
@@ -153,7 +199,7 @@ export const initScroll = () => {
   return () => {
     gsap.ticker.remove(tick)
     trigger.kill()
-    ;[...revealTweens, ...parallax].forEach((t) => {
+    ;[...revealTweens, ...unveils, ...counters, ...risers, ...parallax].forEach((t) => {
       t.scrollTrigger?.kill()
       t.kill()
     })
