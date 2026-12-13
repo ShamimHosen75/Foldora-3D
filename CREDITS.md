@@ -4,6 +4,8 @@
 
 The cut-out studio images in the scroll story (`public/assets/story/*.webp`: bowl, egg, butter, dough, rolled and laminated dough, raw and baked croissant, board, oven, plate) are AI-generated for Foldora with Google's Nano Banana image model, then cut out (rembg) and re-encoded as WebP. They are not photographs.
 
+The two images in the Our Story section (`public/assets/about/folding.webp`, hands folding laminated dough, and `public/assets/about/layers.webp`, a torn croissant showing its layers) are also AI-generated with Nano Banana for Foldora, cropped and re-encoded as WebP. They are not photographs.
+
 ## Photographs
 
 The photographs below are real photographs from [Wikimedia Commons](https://commons.wikimedia.org), used under the free licence shown.

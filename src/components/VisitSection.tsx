@@ -44,13 +44,6 @@ export function VisitSection() {
           <a href="#" onClick={(e) => e.preventDefault()}>
             {CONTACT.email}
           </a>
-          <ul className="socials">
-            {CONTACT.socials.map((s) => (
-              <li key={s.label}>
-                <a href={s.href}>{s.label}</a>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </section>

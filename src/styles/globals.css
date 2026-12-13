@@ -1233,78 +1233,7 @@ button {
   color: var(--ink-soft);
 }
 
-/* B. Story */
-.story {
-  background: var(--bg-2);
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: clamp(40px, 6vw, 120px);
-}
-.story__body p {
-  font-size: 17px;
-  line-height: 1.75;
-  color: var(--ink-soft);
-  max-width: 50ch;
-  margin: 0 0 22px;
-}
-.story__body .story__lead {
-  font-family: var(--serif);
-  font-size: clamp(22px, 1.9vw, 30px);
-  line-height: 1.35;
-  color: var(--ink);
-}
-.story__lead em {
-  color: var(--accent);
-}
-.story__quote {
-  margin: 40px 0 0;
-  padding: 26px 0 0;
-  border-top: 1px solid var(--line);
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: clamp(22px, 1.8vw, 28px);
-  line-height: 1.3;
-}
-.story__quote cite {
-  display: block;
-  margin-top: 12px;
-  font-family: var(--sans);
-  font-style: normal;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.pillars {
-  grid-column: 1 / -1;
-  list-style: none;
-  margin: clamp(30px, 6vh, 80px) 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 28px;
-}
-.pillars li {
-  border-top: 1px solid var(--ink);
-  padding-top: 20px;
-}
-.pillars__num {
-  font-family: var(--serif);
-  font-style: italic;
-  color: var(--accent);
-}
-.pillars h3 {
-  font-family: var(--serif);
-  font-size: 22px;
-  font-weight: 600;
-  margin: 10px 0 10px;
-  letter-spacing: -0.01em;
-}
-.pillars p {
-  margin: 0;
-  font-size: 14px;
-  color: var(--ink-soft);
-}
+/* B. Story: see the About block below */
 
 /* C. Craft */
 .craft__steps {
@@ -1364,22 +1293,6 @@ button {
   margin-top: 6px;
 }
 
-.story__media {
-  position: relative;
-  margin-top: clamp(36px, 7vh, 80px);
-  max-width: 460px;
-}
-.story__arch {
-  aspect-ratio: 4 / 5;
-  width: 78%;
-}
-.story__lens {
-  position: absolute;
-  right: 0;
-  bottom: -8%;
-  width: 40%;
-  outline: 6px solid var(--bg-2);
-}
 .visit__photo {
   position: relative;
   margin: 0 0 clamp(48px, 9vh, 100px);
@@ -1393,36 +1306,6 @@ button {
   object-fit: cover;
   object-position: 50% 45%;
 }
-.photo-credits {
-  margin: 0 0 24px;
-  font-size: 12px;
-  opacity: 0.75;
-}
-.photo-credits p {
-  max-width: 70ch;
-}
-.photo-credits summary {
-  cursor: pointer;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 11px;
-}
-.photo-credits ul {
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-  columns: 2 320px;
-  column-gap: 40px;
-}
-.photo-credits li {
-  break-inside: avoid;
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
-.photo-credits a {
-  color: inherit;
-}
-
 /* D. Visit */
 .visit {
   background: var(--oven);
@@ -1496,84 +1379,8 @@ button {
   margin: 0;
   text-align: right;
 }
-.socials {
-  list-style: none;
-  padding: 0;
-  margin: 16px 0 0;
-  display: flex;
-  gap: 18px;
-  font-size: 13px;
-}
 
-/* E. Footer */
-.site-footer {
-  background: var(--oven);
-  color: rgba(255, 249, 239, 0.75);
-  padding: clamp(40px, 8vh, 80px) var(--pad) 28px;
-  border-top: 1px solid rgba(255, 249, 239, 0.12);
-  overflow: hidden;
-}
-.site-footer__top {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 40px;
-}
-.site-footer .wordmark--large {
-  font-size: 34px;
-  color: var(--cream);
-}
-.site-footer .wordmark sup {
-  color: var(--butter);
-}
-.site-footer__brand p {
-  max-width: 36ch;
-  margin: 18px 0 0;
-  font-size: 15px;
-}
-.site-footer h3 {
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--butter);
-  margin: 0 0 16px;
-  font-weight: 600;
-}
-.site-footer ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.site-footer a {
-  text-decoration: none;
-  transition: color 0.3s var(--ease);
-}
-.site-footer a:hover {
-  color: var(--cream);
-}
-.site-footer__giant {
-  margin: clamp(40px, 8vh, 90px) 0 10px;
-  font-family: var(--serif);
-  font-weight: 800;
-  font-size: clamp(90px, 21vw, 380px);
-  line-height: 0.8;
-  letter-spacing: -0.05em;
-  color: var(--cream);
-  white-space: nowrap;
-}
-.site-footer__giant em {
-  font-weight: 500;
-  color: var(--accent);
-}
-.site-footer__bottom {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  font-size: 12px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 249, 239, 0.12);
-}
+/* E. Footer: see footer.css */
 
 /* ------------------------------------------------------------------ */
 /* Responsive                                                          */
@@ -1582,9 +1389,6 @@ button {
   .bakes__grid,
   .craft__steps {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .pillars {
-    grid-template-columns: repeat(3, 1fr);
   }
   .final-notes {
     display: none;
@@ -1611,9 +1415,6 @@ button {
   }
   .final-notes {
     display: none;
-  }
-  .story__media {
-    margin-top: 32px;
   }
   :root {
     --header-h: 64px;
@@ -1729,21 +1530,6 @@ button {
   }
   .section-head--split .lede {
     justify-self: start;
-  }
-  .story {
-    grid-template-columns: 1fr;
-  }
-  .pillars {
-    grid-template-columns: 1fr;
-  }
-  .site-footer__top {
-    grid-template-columns: 1fr 1fr;
-  }
-  .site-footer__brand {
-    grid-column: 1 / -1;
-  }
-  .site-footer__bottom {
-    flex-direction: column;
   }
 }
 
