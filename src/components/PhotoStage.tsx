@@ -48,10 +48,8 @@ export function PhotoStage({ onReady }: { onReady?: () => void }) {
       const len = (b: Beat) => BEATS[b][1] - BEATS[b][0]
       const ni = { immediateRender: false }
 
-      // Where the subject sits for each chapter: opposite the copy on wide
-      // screens, centred under the copy on narrow ones.
-      const RIGHT = wide ? '15vw' : '0vw'
-      const LEFT = wide ? '-14vw' : '0vw'
+      // Like the reference, the subject holds the exact centre of the frame
+      // throughout; the copy moves around it instead.
       // Vertical drop distance: from above the top of the viewport.
       const SKY = '-80vh'
 
@@ -87,7 +85,6 @@ export function PhotoStage({ onReady }: { onReady?: () => void }) {
       gsap.set(q('.pin'), { autoAlpha: 0 })
       gsap.set(q('.s-roll .subject__img'), { clipPath: 'inset(100% 0% 0% 0%)' })
       gsap.set(q('.s-bake img'), { filter: RAW })
-      gsap.set(q('.anchor'), { x: RIGHT })
 
       // 01 — arrival: the croissant drifts, then lifts up and out of frame.
       tl.fromTo(q('.s-hero'), { y: 0 }, { y: '-4vh', ease: 'none', duration: len('heroFloat'), ...ni }, at('heroFloat'))
@@ -95,8 +92,7 @@ export function PhotoStage({ onReady }: { onReady?: () => void }) {
       tl.to(q('.hero-badge'), { autoAlpha: 0, scale: 0.6, rotate: 40, duration: len('heroExit') * 0.6, ease: 'power2.in' }, at('heroExit'))
       tl.to(q('.ground-shadow'), { scale: 0.3, autoAlpha: 0.1, duration: len('heroExit'), ease: 'power2.in' }, at('heroExit'))
 
-      // 02 — ingredients fall in, each sinking into the mix as the next drops.
-      tl.to(q('.anchor'), { x: LEFT, duration: len('glideRight'), ease: 'power2.inOut' }, at('glideRight'))
+      // 01 (cont.) — ingredients fall in, each sinking into the mix as the next drops.
       drop('.s-eggs', 'eggsDrop', -6)
       sink('.s-eggs', 'eggsSink')
       drop('.s-butter', 'butterDrop', 5)
@@ -108,12 +104,11 @@ export function PhotoStage({ onReady }: { onReady?: () => void }) {
       morphIn('.s-flour', 'flourPour', { y: '4vh', scale: 0.7 })
       tl.to(q('.ground-shadow'), { scale: 1, autoAlpha: 1, duration: len('flourPour') }, at('flourPour'))
 
-      // 03 — dough: a puff of flour, and the ingredients become a dough.
+      // 02 — dough: a puff of flour, and the ingredients become a dough.
       tl.fromTo(q('.puff'), { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: len('puff') * 0.45, ease: 'power2.out', ...ni }, at('puff'))
       tl.to(q('.puff'), { autoAlpha: 0, scale: 1.5, y: '-8vh', duration: len('puff') * 0.55, ease: 'power1.in' }, at('puff') + len('puff') * 0.45)
       morphOut('.s-flour', 'flourSettle')
       morphIn('.s-dough', 'doughForm')
-      tl.to(q('.anchor'), { x: RIGHT, duration: len('glideLeft'), ease: 'power2.inOut' }, at('glideLeft'))
       // The dough lifts, a board slides up underneath, and the dough lands.
       tl.to(q('.s-dough'), { y: '-7vh', duration: len('doughLift'), ease: 'power2.out' }, at('doughLift'))
       tl.to(q('.ground-shadow'), { scale: 0.6, autoAlpha: 0.4, duration: len('doughLift'), ease: 'power2.out' }, at('doughLift'))
@@ -123,7 +118,7 @@ export function PhotoStage({ onReady }: { onReady?: () => void }) {
       tl.to(q('.ground-shadow'), { scale: 1, autoAlpha: 1, duration: len('doughLand'), ease: 'power3.in' }, at('doughLand'))
       morphOut('.s-dough', 'doughOut')
 
-      // 04 — folding: the dough is rolled flat as the pin sweeps across it…
+      // 03 — folding: the dough is rolled flat as the pin sweeps across it…
       tl.to(q('.s-roll'), { autoAlpha: 1, duration: len('rollIn') * 0.3 }, at('rollIn'))
       // The pin lies across the dough and rolls away from the viewer,
       // flattening the sheet behind it.
@@ -141,16 +136,15 @@ export function PhotoStage({ onReady }: { onReady?: () => void }) {
       morphIn('.s-layers', 'layersIn', { scale: 0.6 })
       morphOut('.s-layers', 'foldingOut')
 
-      // 05 — shape & proof: the board drops away and the croissants float.
+      // 04 — shape & proof: the board drops away and the croissants float.
       morphIn('.s-shape', 'shapeIn')
-      tl.to(q('.anchor'), { x: LEFT, duration: len('glideRight2'), ease: 'power2.inOut' }, at('glideRight2'))
       tl.to(q('.board'), { yPercent: 105, duration: len('boardDown'), ease: 'power3.in' }, at('boardDown'))
       tl.to(q('.stage__warm'), { autoAlpha: 0, duration: len('boardDown') }, at('boardDown'))
       tl.to(q('.s-shape'), { y: '-5vh', duration: len('levitate'), ease: 'sine.inOut' }, at('levitate'))
       tl.to(q('.ground-shadow'), { scale: 0.65, autoAlpha: 0.45, duration: len('levitate'), ease: 'sine.inOut' }, at('levitate'))
       morphOut('.s-shape', 'shapeOut')
 
-      // 06 — the bake: the room darkens, the oven closes in around a raw
+      // 05 — the bake: the room darkens, the oven closes in around a raw
       // croissant, and it turns golden as it bakes.
       tl.to(q('.stage__night'), { autoAlpha: 1, duration: len('darken'), ease: 'power1.inOut' }, at('darken'))
       tl.fromTo(q('.oven'), { autoAlpha: 0, scale: 1.35 }, { autoAlpha: 1, scale: 1.06, duration: len('ovenIn') + len('bake'), ease: 'power2.out', ...ni }, at('ovenIn'))
@@ -165,8 +159,8 @@ export function PhotoStage({ onReady }: { onReady?: () => void }) {
       tl.to(q('.stage__night'), { autoAlpha: 0, duration: len('lighten'), ease: 'power1.inOut' }, at('lighten'))
       tl.to(q('.s-bake'), { y: '-8vh', scale: 0.86, duration: len('ovenDrop'), ease: 'sine.inOut' }, at('ovenDrop'))
 
-      // 07 — reveal: a plate rises to meet it and the croissant lands.
-      const SETTLE = wide ? '-8vw' : '0vw'
+      // 06 — reveal: a plate rises to meet it and the croissant lands.
+      const SETTLE = wide ? '-5vw' : '0vw'
       tl.to(q('.anchor'), { x: SETTLE, duration: len('plateUp'), ease: 'power2.inOut' }, at('plateUp'))
       tl.fromTo(q('.s-plate'), { autoAlpha: 1, y: '75vh' }, { y: 0, duration: len('plateUp'), ease: 'power3.out', ...ni }, at('plateUp'))
       tl.to(q('.s-bake'), { y: () => reach() * 0.36, x: () => -reach() * 0.16, scale: 0.72, rotate: -7, duration: len('land'), ease: 'bounce.out' }, at('land'))

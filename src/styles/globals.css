@@ -152,9 +152,8 @@ button {
   height: var(--header-h);
   padding: 0 var(--pad);
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  border-bottom: 1px solid var(--line);
   color: var(--ink);
   transition:
     color 0.6s var(--ease),
@@ -181,6 +180,9 @@ button {
 .site-header__brand {
   text-decoration: none;
   justify-self: start;
+}
+.site-header__nav {
+  margin-left: clamp(24px, 3vw, 52px);
 }
 .site-header__nav ul {
   display: flex;
@@ -214,6 +216,20 @@ button {
 }
 .site-header__cta {
   justify-self: end;
+  background: var(--ink);
+  color: var(--cream);
+  border-color: var(--ink);
+  padding: 9px 18px;
+  font-size: 12px;
+}
+.site-header__cta:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.site-header.is-dark .site-header__cta {
+  background: var(--cream);
+  color: var(--ink);
+  border-color: var(--cream);
 }
 .menu-toggle {
   display: none;
@@ -415,7 +431,7 @@ button {
   left: -2vw;
   right: -2vw;
   bottom: 0;
-  height: 27vh;
+  height: 36vh;
   will-change: transform;
 }
 .board__top {
@@ -526,7 +542,9 @@ button {
   top: -202%;
 }
 .s-hero {
-  inset: -14%;
+  inset: -2%;
+  top: 14%;
+  bottom: -18%;
 }
 .s-bake {
   inset: -6%;
@@ -746,6 +764,60 @@ button {
 .scene-copy .display {
   margin-bottom: clamp(20px, 3vh, 36px);
 }
+
+/* Reference composition: the subject holds the centre; chapter copy sits
+   compact and vertically centred beside it. The hero headline is large and
+   top-left, with its body copy and button lower right. */
+.scene-copy:not(.scene-copy--hero) {
+  top: 50%;
+  translate: 0 -50%;
+}
+.scene-copy--right {
+  left: 69vw;
+  right: auto;
+  max-width: min(24vw, 400px);
+}
+.scene-copy.scene-copy--left {
+  max-width: min(28vw, 460px);
+  top: calc(var(--header-h) + clamp(24px, 6vh, 80px));
+  translate: none;
+}
+.scene-copy:not(.scene-copy--hero) .display {
+  font-size: clamp(38px, 3.9vw, 74px);
+  line-height: 0.9;
+  margin-bottom: clamp(12px, 2vh, 22px);
+}
+.scene-copy:not(.scene-copy--hero) .eyebrow {
+  margin-bottom: 12px;
+  font-size: 10px;
+}
+.scene-copy:not(.scene-copy--hero) .lede {
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 34ch;
+}
+.scene-copy .lede + .btn {
+  margin-top: 20px;
+}
+.scene-copy--hero {
+  inset: 0;
+  max-width: none;
+  padding: calc(var(--header-h) + clamp(24px, 6vh, 80px)) var(--pad) 0;
+}
+.scene-copy--hero .display--hero {
+  max-width: 40vw;
+}
+.scene-copy--hero .hero__aside {
+  position: absolute;
+  left: 70vw;
+  top: 66vh;
+  width: min(22vw, 340px);
+  margin: 0;
+}
+.scene-copy--hero .lede {
+  font-size: 13px;
+  line-height: 1.55;
+}
 /* Headlines dissolve in and out like the reference: they surface from a soft,
    ghosted blur in place, and fade back into it as the next chapter arrives. */
 .scene-copy .line {
@@ -801,9 +873,6 @@ button {
 }
 .scene-copy.is-active .btn {
   transition-delay: 0.55s;
-}
-.scene-copy .lede + .btn {
-  margin-top: 28px;
 }
 .hero__aside {
   display: grid;
@@ -1645,11 +1714,28 @@ button {
     height: 1000vh;
   }
   .scene-copy,
-  .scene-copy--right {
+  .scene-copy--right,
+  .scene-copy--left,
+  .scene-copy:not(.scene-copy--hero) {
     top: calc(var(--header-h) + 22px);
+    translate: none;
     left: var(--pad);
     right: calc(var(--pad) + 18px);
     max-width: none;
+  }
+  .scene-copy--hero {
+    inset: calc(var(--header-h) + 22px) calc(var(--pad) + 18px) auto var(--pad);
+    padding: 0;
+  }
+  .scene-copy--hero .display--hero {
+    max-width: none;
+  }
+  .scene-copy--hero .hero__aside {
+    position: static;
+    width: auto;
+  }
+  .scene-copy:not(.scene-copy--hero) .display {
+    font-size: clamp(36px, 10vw, 60px);
   }
   .display--hero {
     font-size: clamp(46px, 13.5vw, 84px);
