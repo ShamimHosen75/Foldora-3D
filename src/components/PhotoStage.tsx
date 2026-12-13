@@ -4,10 +4,17 @@ import { BEATS, type Beat } from '../animations/beats'
 import { story, subscribe } from '../animations/scrollTimeline'
 import { Photo } from './Photo'
 
+/** Filter for the croissant before it bakes: pale, dull, doughy. */
+const RAW = 'brightness(1.22) saturate(0.5) sepia(0.32) contrast(0.84)'
+const BAKED = 'brightness(1) saturate(1) sepia(0) contrast(1)'
+
 /**
- * The pinned story, told with real photographs. Each chapter is a "plate" of
- * layered photos (CSS-masked frames plus one hand-masked croissant cutout).
- * A single paused GSAP timeline, laid out on the BEATS windows, is scrubbed by
+ * The pinned story, told as one continuous shot. A single subject sits at the
+ * centre of the frame (the anchor) and the world changes around it: the
+ * croissant lifts away, ingredients fall in from above, the dough forms in a
+ * puff of flour, a board rises under it, a rolling pin sweeps across, the oven
+ * closes in and bakes it golden, then drops away while a plate rises to catch
+ * it. One paused GSAP timeline, laid out on the BEATS windows, is scrubbed by
  * the story's smoothed scroll progress, so scrolling back replays it exactly.
  */
 export function PhotoStage({ onReady }: { onReady?: () => void }) {
@@ -32,120 +39,152 @@ export function PhotoStage({ onReady }: { onReady?: () => void }) {
   useLayoutEffect(() => {
     const el = root.current
     if (!el) return
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia(el)
+    mm.add({ wide: '(min-width: 821px)', narrow: '(max-width: 820px)' }, (ctx) => {
+      const wide = Boolean(ctx.conditions?.wide)
       const q = gsap.utils.selector(el)
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
       const at = (b: Beat) => BEATS[b][0]
       const len = (b: Beat) => BEATS[b][1] - BEATS[b][0]
-      /** Tween `targets` across a beat window. */
-      const beat = (targets: gsap.TweenTarget, b: Beat, vars: gsap.TweenVars) => tl.to(targets, { ...vars, duration: len(b) }, at(b))
-      const drift = (targets: gsap.TweenTarget, b: Beat, from: number, to: number) =>
-        tl.fromTo(targets, { yPercent: from }, { yPercent: to, ease: 'none', duration: len(b), immediateRender: false }, at(b))
-      const hide = { autoAlpha: 0 }
-      const wipeHidden = 'inset(100% 0% 0% 0%)'
-      const wipeShown = 'inset(0% 0% 0% 0%)'
+      const ni = { immediateRender: false }
 
-      // Initial states: everything after the hero waits off-stage.
-      gsap.set(q('.plate:not(.plate--hero) .layer'), hide)
-      gsap.set(q('[data-wipe]'), { clipPath: wipeHidden })
-      gsap.set(q('.stage__night, .stage__glow'), hide)
+      // Where the subject sits for each chapter: opposite the copy on wide
+      // screens, centred under the copy on narrow ones.
+      const RIGHT = wide ? '15vw' : '0vw'
+      const LEFT = wide ? '-14vw' : '0vw'
+      // Vertical drop distance: from above the top of the viewport.
+      const SKY = '-80vh'
 
-      // 01 — arrival: the hero arch drifts up while the croissant floats free.
-      drift(q('.hero-arch'), 'heroDrift', 0, -10)
-      drift(q('.hero-cutout'), 'heroDrift', 0, -28)
-      beat(q('.hero-arch'), 'heroExit', { autoAlpha: 0, scale: 0.94, ease: 'power2.in' })
-      beat(q('.hero-cutout'), 'heroExit', { autoAlpha: 0, x: '-18vw', rotate: -24, ease: 'power2.in' })
-      beat(q('.hero-badge'), 'heroExit', { autoAlpha: 0, y: -40, ease: 'power2.in' })
-
-      // 02 — ingredients: eggs, butter, flour arrive one after another.
-      const ingredients: [string, Beat, number][] = [
-        ['.ing-eggs', 'eggsIn', -8],
-        ['.ing-butter', 'butterIn', 7],
-        ['.ing-flour', 'flourIn', -4],
-      ]
-      for (const [sel, b, rot] of ingredients) {
+      /** The subject materialises: it sharpens out of a soft, oversized blur. */
+      const morphIn = (sel: string, b: Beat, from: gsap.TweenVars = {}) =>
         tl.fromTo(
           q(sel),
-          { autoAlpha: 0, y: 140, rotate: rot * 2.2, scale: 0.9 },
-          { autoAlpha: 1, y: 0, rotate: rot, scale: 1, duration: len(b), immediateRender: false },
+          { autoAlpha: 0, scale: 1.14, filter: 'blur(18px)', ...from },
+          { autoAlpha: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: len(b), ease: 'power2.out', ...ni },
           at(b),
         )
-        tl.to(q(`${sel} [data-wipe]`), { clipPath: wipeShown, duration: len(b), ease: 'power2.inOut' }, at(b))
+      /** …and dissolves the same way, so one stage seems to become the next. */
+      const morphOut = (sel: string, b: Beat, to: gsap.TweenVars = {}) =>
+        tl.to(q(sel), { autoAlpha: 0, scale: 0.9, filter: 'blur(14px)', duration: len(b), ease: 'power2.in', ...to }, at(b))
+      /** An ingredient falls from the sky, lands with a squash and settles. */
+      const drop = (sel: string, b: Beat, rot: number) => {
+        const d = len(b)
+        tl.fromTo(q(sel), { autoAlpha: 1, y: SKY, rotate: rot * 4, scaleX: 0.92, scaleY: 1.1 }, { y: 0, rotate: rot, scaleX: 0.92, scaleY: 1.1, duration: d * 0.62, ease: 'power3.in', ...ni }, at(b))
+        tl.to(q(sel), { scaleX: 1.08, scaleY: 0.9, duration: d * 0.12, ease: 'power1.out' }, at(b) + d * 0.62)
+        tl.to(q(sel), { scaleX: 1, scaleY: 1, duration: d * 0.26, ease: 'back.out(3)' }, at(b) + d * 0.74)
+        // The shadow tightens and darkens as the ingredient approaches.
+        tl.fromTo(q('.ground-shadow'), { scale: 0.35, autoAlpha: 0.15 }, { scale: 1, autoAlpha: 1, duration: d * 0.62, ease: 'power3.in', ...ni }, at(b))
       }
-      drift(q('.ing-eggs'), 'ingredientsDrift', 12, -14)
-      drift(q('.ing-butter'), 'ingredientsDrift', 22, -24)
-      drift(q('.ing-flour'), 'ingredientsDrift', 6, -8)
-      beat(q('.plate--ingredients .layer'), 'ingredientsOut', { autoAlpha: 0, y: -90, stagger: 0.006, ease: 'power2.in' })
+      /** The previous ingredient sinks into the mix as the next one falls. */
+      const sink = (sel: string, b: Beat) =>
+        tl.to(q(sel), { y: '9vh', scale: 0.55, autoAlpha: 0, filter: 'blur(6px)', duration: len(b), ease: 'power2.in' }, at(b))
 
-      // 03 — dough: a tall panel wipes up, the photo inside counter-zooms.
-      beat(q('.dough-panel'), 'doughIn', { autoAlpha: 1 })
-      beat(q('.dough-panel [data-wipe]'), 'doughIn', { clipPath: wipeShown, ease: 'power2.inOut' })
-      tl.fromTo(q('.dough-panel img'), { scale: 1.3 }, { scale: 1.05, ease: 'none', duration: len('doughDrift'), immediateRender: false }, at('doughDrift'))
-      tl.fromTo(q('.dough-note'), { autoAlpha: 0, x: 60 }, { autoAlpha: 1, x: 0, duration: len('doughIn'), immediateRender: false }, at('doughIn') + 0.02)
-      drift(q('.dough-panel'), 'doughDrift', 6, -6)
-      drift(q('.dough-note'), 'doughDrift', 30, -30)
-      beat(q('.plate--dough .layer'), 'doughOut', { autoAlpha: 0, y: -80, ease: 'power2.in' })
+      // Initial states.
+      gsap.set(q('.subject:not(.s-hero)'), { autoAlpha: 0 })
+      gsap.set(q('.board'), { yPercent: 105 })
+      gsap.set(q('.oven, .stage__night, .stage__glow, .stage__warm, .puff, .steam'), { autoAlpha: 0 })
+      gsap.set(q('.flour-stream'), { scaleY: 0, transformOrigin: '50% 0%' })
+      gsap.set(q('.pin'), { autoAlpha: 0 })
+      gsap.set(q('.s-roll .subject__img'), { clipPath: 'inset(100% 0% 0% 0%)' })
+      gsap.set(q('.s-bake img'), { filter: RAW })
+      gsap.set(q('.anchor'), { x: RIGHT })
 
-      // 04 — folding: roll, fold, then a lens on the layers.
-      beat(q('.fold-roll'), 'rollIn', { autoAlpha: 1 })
-      beat(q('.fold-roll [data-wipe]'), 'rollIn', { clipPath: wipeShown, ease: 'power2.inOut' })
-      tl.fromTo(q('.fold-roll img'), { scale: 1.25, xPercent: 4 }, { scale: 1.02, xPercent: -4, ease: 'none', duration: len('foldingDrift'), immediateRender: false }, at('foldingDrift'))
-      tl.fromTo(q('.fold-folded'), { autoAlpha: 0, x: -120, rotate: -14 }, { autoAlpha: 1, x: 0, rotate: -5, duration: len('foldIn'), immediateRender: false }, at('foldIn'))
-      tl.fromTo(q('.fold-layers'), { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: len('layersIn'), ease: 'back.out(1.4)', immediateRender: false }, at('layersIn'))
-      tl.fromTo(q('.fold-layers img'), { scale: 1.6 }, { scale: 1.1, ease: 'none', duration: len('layersIn') + 0.05, immediateRender: false }, at('layersIn'))
-      drift(q('.fold-roll'), 'foldingDrift', 5, -5)
-      drift(q('.fold-folded'), 'foldingDrift', 26, -22)
-      drift(q('.fold-layers'), 'foldingDrift', 40, -40)
-      beat(q('.plate--folding .layer'), 'foldingOut', { autoAlpha: 0, y: -80, ease: 'power2.in' })
+      // 01 — arrival: the croissant drifts, then lifts up and out of frame.
+      tl.fromTo(q('.s-hero'), { y: 0 }, { y: '-4vh', ease: 'none', duration: len('heroFloat'), ...ni }, at('heroFloat'))
+      tl.to(q('.s-hero'), { y: '-95vh', rotate: -18, duration: len('heroExit'), ease: 'power3.in' }, at('heroExit'))
+      tl.to(q('.hero-badge'), { autoAlpha: 0, scale: 0.6, rotate: 40, duration: len('heroExit') * 0.6, ease: 'power2.in' }, at('heroExit'))
+      tl.to(q('.ground-shadow'), { scale: 0.3, autoAlpha: 0.1, duration: len('heroExit'), ease: 'power2.in' }, at('heroExit'))
 
-      // 05 — shape & proof.
-      beat(q('.shape-main'), 'shapeIn', { autoAlpha: 1 })
-      beat(q('.shape-main [data-wipe]'), 'shapeIn', { clipPath: wipeShown, ease: 'power2.inOut' })
-      tl.fromTo(q('.shape-main img'), { scale: 1.25 }, { scale: 1.04, ease: 'none', duration: len('shapeDrift'), immediateRender: false }, at('shapeDrift'))
-      tl.fromTo(q('.shape-proof'), { autoAlpha: 0, scale: 0.6, rotate: 12 }, { autoAlpha: 1, scale: 1, rotate: 4, duration: len('proofIn'), ease: 'back.out(1.3)', immediateRender: false }, at('proofIn'))
-      drift(q('.shape-main'), 'shapeDrift', 6, -6)
-      drift(q('.shape-proof'), 'shapeDrift', 30, -30)
-      beat(q('.plate--shape .layer'), 'shapeOut', { autoAlpha: 0, scale: 0.96, ease: 'power2.in' })
+      // 02 — ingredients fall in, each sinking into the mix as the next drops.
+      tl.to(q('.anchor'), { x: LEFT, duration: len('glideRight'), ease: 'power2.inOut' }, at('glideRight'))
+      drop('.s-eggs', 'eggsDrop', -6)
+      sink('.s-eggs', 'eggsSink')
+      drop('.s-butter', 'butterDrop', 5)
+      sink('.s-butter', 'butterSink')
+      // Flour pours as a falling column, and the sieve shot gathers beneath it.
+      tl.to(q('.flour-stream'), { scaleY: 1, duration: len('flourPour') * 0.45, ease: 'power2.in' }, at('flourPour'))
+      tl.set(q('.flour-stream'), { transformOrigin: '50% 100%' }, at('flourPour') + len('flourPour') * 0.6)
+      tl.to(q('.flour-stream'), { scaleY: 0, duration: len('flourPour') * 0.4, ease: 'power2.in' }, at('flourPour') + len('flourPour') * 0.6)
+      morphIn('.s-flour', 'flourPour', { y: '4vh', scale: 0.7 })
+      tl.to(q('.ground-shadow'), { scale: 1, autoAlpha: 1, duration: len('flourPour') }, at('flourPour'))
 
-      // 06 — the bake: the room goes dark, the oven fills the frame and glows.
-      beat(q('.stage__night'), 'darken', { autoAlpha: 1, ease: 'power1.inOut' })
-      tl.fromTo(q('.oven-bg'), { autoAlpha: 0, scale: 1.18 }, { autoAlpha: 1, scale: 1.04, duration: len('ovenIn') + len('bake'), ease: 'power2.out', immediateRender: false }, at('ovenIn'))
-      tl.fromTo(q('.stage__glow'), { autoAlpha: 0 }, { autoAlpha: 1, duration: len('bake') * 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1, immediateRender: false }, at('bake'))
-      tl.fromTo(q('.oven-baker'), { autoAlpha: 0, y: 160, rotate: 6 }, { autoAlpha: 1, y: 0, rotate: 2, duration: len('bakerIn'), immediateRender: false }, at('bakerIn'))
-      drift(q('.oven-baker'), 'bake', 20, -20)
-      beat(q('.plate--oven .layer'), 'ovenOut', { autoAlpha: 0, ease: 'power2.in' })
-      beat(q('.stage__night'), 'lighten', { autoAlpha: 0, ease: 'power1.inOut' })
+      // 03 — dough: a puff of flour, and the ingredients become a dough.
+      tl.fromTo(q('.puff'), { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: len('puff') * 0.45, ease: 'power2.out', ...ni }, at('puff'))
+      tl.to(q('.puff'), { autoAlpha: 0, scale: 1.5, y: '-8vh', duration: len('puff') * 0.55, ease: 'power1.in' }, at('puff') + len('puff') * 0.45)
+      morphOut('.s-flour', 'flourSettle')
+      morphIn('.s-dough', 'doughForm')
+      tl.to(q('.anchor'), { x: RIGHT, duration: len('glideLeft'), ease: 'power2.inOut' }, at('glideLeft'))
+      // The dough lifts, a board slides up underneath, and the dough lands.
+      tl.to(q('.s-dough'), { y: '-7vh', duration: len('doughLift'), ease: 'power2.out' }, at('doughLift'))
+      tl.to(q('.ground-shadow'), { scale: 0.6, autoAlpha: 0.4, duration: len('doughLift'), ease: 'power2.out' }, at('doughLift'))
+      tl.to(q('.board'), { yPercent: 0, duration: len('boardUp'), ease: 'power3.out' }, at('boardUp'))
+      tl.to(q('.stage__warm'), { autoAlpha: 1, duration: len('boardUp'), ease: 'power1.inOut' }, at('boardUp'))
+      tl.to(q('.s-dough'), { y: 0, duration: len('doughLand'), ease: 'bounce.out' }, at('doughLand'))
+      tl.to(q('.ground-shadow'), { scale: 1, autoAlpha: 1, duration: len('doughLand'), ease: 'power3.in' }, at('doughLand'))
+      morphOut('.s-dough', 'doughOut')
 
-      // 07 — reveal: the jam plate rises and the croissant lands in front of it.
-      beat(q('.reveal-arch'), 'revealIn', { autoAlpha: 1 })
-      beat(q('.reveal-arch [data-wipe]'), 'revealIn', { clipPath: wipeShown, ease: 'power2.inOut' })
-      tl.fromTo(q('.reveal-arch img'), { scale: 1.3 }, { scale: 1.02, ease: 'none', duration: len('revealDrift'), immediateRender: false }, at('revealDrift'))
-      tl.fromTo(
-        q('.reveal-cutout'),
-        { autoAlpha: 0, y: -260, rotate: -30, scale: 0.8 },
-        { autoAlpha: 1, y: 0, rotate: -8, scale: 1, duration: len('jamIn'), ease: 'bounce.out', immediateRender: false },
-        at('jamIn'),
-      )
-      drift(q('.reveal-arch'), 'revealDrift', 8, -4)
-      drift(q('.reveal-cutout'), 'revealDrift', 20, -10)
+      // 04 — folding: the dough is rolled flat as the pin sweeps across it…
+      tl.to(q('.s-roll'), { autoAlpha: 1, duration: len('rollIn') * 0.3 }, at('rollIn'))
+      // The pin lies across the dough and rolls away from the viewer,
+      // flattening the sheet behind it.
+      const reach = () => (q('.anchor')[0] as HTMLElement).offsetHeight * 0.48
+      tl.fromTo(q('.pin'), { autoAlpha: 0, y: reach }, { autoAlpha: 1, duration: len('rollIn'), ...ni }, at('rollIn'))
+      tl.fromTo(q('.pin'), { y: reach }, { y: () => -reach(), duration: len('pinSweep'), ease: 'power1.inOut', ...ni }, at('pinSweep'))
+      tl.fromTo(q('.pin__body'), { backgroundPositionY: '0px' }, { backgroundPositionY: '-160px', duration: len('pinSweep'), ease: 'power1.inOut', ...ni }, at('pinSweep'))
+      tl.to(q('.s-roll .subject__img'), { clipPath: 'inset(0% 0% 0% 0%)', duration: len('pinSweep'), ease: 'power1.inOut' }, at('pinSweep'))
+      tl.to(q('.pin'), { autoAlpha: 0, y: '-6vh', duration: len('foldIn') * 0.5, ease: 'power2.in' }, at('foldIn'))
+      // …folded over on itself…
+      tl.to(q('.s-roll'), { autoAlpha: 0, duration: len('foldIn') * 0.6 }, at('foldIn') + len('foldIn') * 0.4)
+      tl.fromTo(q('.s-fold'), { autoAlpha: 1, rotateX: -110 }, { rotateX: 0, duration: len('foldIn'), ease: 'power2.out', ...ni }, at('foldIn'))
+      // …and the camera pushes into the layers.
+      morphOut('.s-fold', 'layersIn', { scale: 1.25 })
+      morphIn('.s-layers', 'layersIn', { scale: 0.6 })
+      morphOut('.s-layers', 'foldingOut')
+
+      // 05 — shape & proof: the board drops away and the croissants float.
+      morphIn('.s-shape', 'shapeIn')
+      tl.to(q('.anchor'), { x: LEFT, duration: len('glideRight2'), ease: 'power2.inOut' }, at('glideRight2'))
+      tl.to(q('.board'), { yPercent: 105, duration: len('boardDown'), ease: 'power3.in' }, at('boardDown'))
+      tl.to(q('.stage__warm'), { autoAlpha: 0, duration: len('boardDown') }, at('boardDown'))
+      tl.to(q('.s-shape'), { y: '-5vh', duration: len('levitate'), ease: 'sine.inOut' }, at('levitate'))
+      tl.to(q('.ground-shadow'), { scale: 0.65, autoAlpha: 0.45, duration: len('levitate'), ease: 'sine.inOut' }, at('levitate'))
+      morphOut('.s-shape', 'shapeOut')
+
+      // 06 — the bake: the room darkens, the oven closes in around a raw
+      // croissant, and it turns golden as it bakes.
+      tl.to(q('.stage__night'), { autoAlpha: 1, duration: len('darken'), ease: 'power1.inOut' }, at('darken'))
+      tl.fromTo(q('.oven'), { autoAlpha: 0, scale: 1.35 }, { autoAlpha: 1, scale: 1.06, duration: len('ovenIn') + len('bake'), ease: 'power2.out', ...ni }, at('ovenIn'))
+      morphIn('.s-bake', 'rawIn', { y: '-3vh' })
+      tl.to(q('.s-bake img'), { filter: BAKED, duration: len('bake'), ease: 'power1.inOut' }, at('bake'))
+      tl.fromTo(q('.stage__glow'), { autoAlpha: 0 }, { autoAlpha: 1, duration: len('bake') * 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1, ...ni }, at('bake'))
+      tl.fromTo(q('.steam'), { autoAlpha: 0 }, { autoAlpha: 1, duration: len('bake') * 0.4, ...ni }, at('bake') + len('bake') * 0.4)
+      tl.to(q('.s-bake'), { scale: 1.06, duration: len('bake'), ease: 'sine.inOut' }, at('bake'))
+      // The oven drops away beneath the croissant, which floats in daylight.
+      tl.to(q('.oven'), { yPercent: 112, duration: len('ovenDrop'), ease: 'power3.in' }, at('ovenDrop'))
+      tl.to(q('.steam'), { autoAlpha: 0, duration: len('ovenDrop') * 0.6 }, at('ovenDrop'))
+      tl.to(q('.stage__night'), { autoAlpha: 0, duration: len('lighten'), ease: 'power1.inOut' }, at('lighten'))
+      tl.to(q('.s-bake'), { y: '-8vh', scale: 0.86, duration: len('ovenDrop'), ease: 'sine.inOut' }, at('ovenDrop'))
+
+      // 07 — reveal: a plate rises to meet it and the croissant lands.
+      const SETTLE = wide ? '-8vw' : '0vw'
+      tl.to(q('.anchor'), { x: SETTLE, duration: len('plateUp'), ease: 'power2.inOut' }, at('plateUp'))
+      tl.fromTo(q('.s-plate'), { autoAlpha: 1, y: '75vh' }, { y: 0, duration: len('plateUp'), ease: 'power3.out', ...ni }, at('plateUp'))
+      tl.to(q('.s-bake'), { y: () => reach() * 0.36, x: () => -reach() * 0.16, scale: 0.72, rotate: -7, duration: len('land'), ease: 'bounce.out' }, at('land'))
+      tl.to(q('.ground-shadow'), { autoAlpha: 0, duration: len('plateUp') }, at('plateUp'))
 
       // Pin the timeline's length to exactly 1 so progress maps 1:1.
       tl.set({}, {}, 1)
       tl.progress(story.progress)
       const unsub = subscribe((p) => tl.progress(p))
 
-      // Gentle pointer parallax (desktop pointers only). It moves the first
-      // child of each depth layer, so it never fights the scroll timeline,
-      // which owns the layer's own transform.
-      const fine = window.matchMedia('(pointer: fine)').matches && !story.reducedMotion
-      const depths = q('[data-depth]').map((d) => {
-        const child = (d as HTMLElement).firstElementChild ?? d
-        return {
-          k: parseFloat((d as HTMLElement).dataset.depth || '0'),
-          x: gsap.quickTo(child, 'x', { duration: 1.2, ease: 'power3.out' }),
-          y: gsap.quickTo(child, 'y', { duration: 1.2, ease: 'power3.out' }),
-        }
-      })
+      // Gentle pointer parallax (desktop pointers only). It moves the inner
+      // wrapper of each depth layer, so it never fights the scroll timeline.
+      const fine = wide && window.matchMedia('(pointer: fine)').matches && !story.reducedMotion
+      const depths = q('[data-depth]').map((d) => ({
+        k: parseFloat((d as HTMLElement).dataset.depth || '0'),
+        x: gsap.quickTo(d, 'x', { duration: 1.2, ease: 'power3.out' }),
+        y: gsap.quickTo(d, 'y', { duration: 1.2, ease: 'power3.out' }),
+      }))
       const onMove = (e: PointerEvent) => {
         const nx = e.clientX / window.innerWidth - 0.5
         const ny = e.clientY / window.innerHeight - 0.5
@@ -159,23 +198,42 @@ export function PhotoStage({ onReady }: { onReady?: () => void }) {
         unsub()
         window.removeEventListener('pointermove', onMove)
       }
-    }, el)
-    return () => ctx.revert()
+    })
+    return () => mm.revert()
   }, [])
 
   return (
     <div className="stage" ref={root} aria-hidden="true">
+      <div className="stage__warm" />
       <div className="stage__night" />
-
-      {/* 01 — arrival */}
-      <div className="plate plate--hero" data-hero>
-        <div className="layer hero-arch" data-depth="0.4">
-          <figure className="frame frame--arch">
-            <Photo slug="hero-pile" priority sizes="(max-width: 820px) 80vw, 42vw" decorative />
-          </figure>
+      <div className="oven">
+        <div data-depth="0.15" className="oven__inner">
+          <Photo slug="baker-oven" sizes="100vw" decorative />
         </div>
-        <div className="layer hero-badge" data-depth="0.7">
-          <span className="badge">
+      </div>
+      <div className="board">
+        <div className="board__top" />
+        <div className="board__edge" />
+      </div>
+
+      <div className="anchor">
+        <div className="stage__glow" />
+        <div className="ground-shadow" />
+        <div className="flour-stream" />
+        <div className="puff">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <span key={i} style={{ ['--i' as string]: i }} />
+          ))}
+        </div>
+
+        {/* 01 — the finished croissant, then the story rewinds to its start */}
+        <div className="subject s-hero" data-hero>
+          <div className="subject__depth" data-depth="0.6">
+            <div className="cutout">
+              <Photo slug="croissant-cutout" priority sizes="(max-width: 820px) 80vw, 40vw" decorative />
+            </div>
+          </div>
+          <span className="badge hero-badge">
             <svg viewBox="0 0 120 120">
               <defs>
                 <path id="badge-ring" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
@@ -187,119 +245,63 @@ export function PhotoStage({ onReady }: { onReady?: () => void }) {
             <em>27</em>
           </span>
         </div>
-        <div className="layer hero-cutout" data-depth="1">
-          <div className="cutout">
-            <Photo slug="croissant-cutout" priority sizes="(max-width: 820px) 70vw, 34vw" decorative />
+
+        {/* 02 — ingredients */}
+        <div className="subject s-eggs subject--soft">
+          <Photo className="subject__img" slug="eggs" sizes="(max-width: 820px) 70vw, 30vw" decorative />
+        </div>
+        <div className="subject s-butter subject--soft">
+          <Photo className="subject__img" slug="butter" sizes="(max-width: 820px) 70vw, 30vw" decorative />
+        </div>
+        <div className="subject s-flour subject--soft">
+          <Photo className="subject__img" slug="flour" sizes="(max-width: 820px) 70vw, 30vw" decorative />
+        </div>
+
+        {/* 03 — dough */}
+        <div className="subject s-dough subject--soft">
+          <Photo className="subject__img" slug="kneading" sizes="(max-width: 820px) 70vw, 30vw" decorative />
+        </div>
+
+        {/* 04 — folding */}
+        <div className="subject s-roll subject--soft subject--wide">
+          <Photo className="subject__img" slug="rolling" sizes="(max-width: 820px) 80vw, 40vw" decorative />
+        </div>
+        <div className="pin">
+          <span className="pin__handle" />
+          <span className="pin__body" />
+          <span className="pin__handle" />
+        </div>
+        <div className="subject s-fold subject--soft subject--wide">
+          <Photo className="subject__img" slug="folded-dough" sizes="(max-width: 820px) 80vw, 40vw" decorative />
+        </div>
+        <div className="subject s-layers subject--soft">
+          <Photo className="subject__img" slug="layers" sizes="(max-width: 820px) 70vw, 30vw" decorative />
+        </div>
+
+        {/* 05 — shape & proof */}
+        <div className="subject s-shape subject--soft">
+          <Photo className="subject__img" slug="croissant-trio" sizes="(max-width: 820px) 70vw, 30vw" decorative />
+        </div>
+
+        {/* 07 — the plate that catches it (sits behind the croissant) */}
+        <div className="subject s-plate">
+          <span className="dish" />
+          <span className="jam-pot">
+            <Photo slug="jam" sizes="(max-width: 820px) 60vw, 26vw" decorative />
+          </span>
+        </div>
+
+        {/* 06/07 — one croissant: raw in the oven, golden by the end */}
+        <div className="subject s-bake">
+          <div className="subject__depth" data-depth="0.6">
+            <div className="cutout">
+              <Photo slug="croissant-cutout" sizes="(max-width: 820px) 80vw, 40vw" decorative />
+            </div>
           </div>
-        </div>
-      </div>
-
-      {/* 02 — ingredients */}
-      <div className="plate plate--ingredients">
-        <figure className="layer ing-eggs frame-wrap" data-depth="0.6">
-          <span className="frame-shadow">
-            <span className="frame frame--circle" data-wipe>
-              <Photo slug="eggs" sizes="(max-width: 820px) 40vw, 20vw" decorative />
-            </span>
-          </span>
-          <figcaption>Free-range eggs</figcaption>
-        </figure>
-        <figure className="layer ing-butter frame-wrap" data-depth="0.9">
-          <span className="frame-shadow">
-            <span className="frame frame--soft" data-wipe>
-              <Photo slug="butter" sizes="(max-width: 820px) 45vw, 24vw" decorative />
-            </span>
-          </span>
-          <figcaption>Cultured butter</figcaption>
-        </figure>
-        <figure className="layer ing-flour frame-wrap" data-depth="0.4">
-          <span className="frame-shadow">
-            <span className="frame frame--arch" data-wipe>
-              <Photo slug="flour" sizes="(max-width: 820px) 45vw, 22vw" decorative />
-            </span>
-          </span>
-          <figcaption>Stone-milled flour</figcaption>
-        </figure>
-      </div>
-
-      {/* 03 — dough */}
-      <div className="plate plate--dough">
-        <div className="layer dough-panel" data-depth="0.3">
-          <span className="frame-shadow">
-            <span className="frame frame--panel" data-wipe>
-              <Photo slug="kneading" sizes="(max-width: 820px) 90vw, 44vw" decorative />
-            </span>
-          </span>
-        </div>
-        <div className="layer dough-note" data-depth="0.8">
-          <span className="note">
-            <strong>12h</strong> cold rest
-          </span>
-        </div>
-      </div>
-
-      {/* 04 — folding */}
-      <div className="plate plate--folding">
-        <div className="layer fold-roll" data-depth="0.3">
-          <span className="frame-shadow">
-            <span className="frame frame--panel" data-wipe>
-              <Photo slug="rolling" sizes="(max-width: 820px) 90vw, 44vw" decorative />
-            </span>
-          </span>
-        </div>
-        <div className="layer fold-folded" data-depth="0.7">
-          <span className="frame frame--soft">
-            <Photo slug="folded-dough" sizes="(max-width: 820px) 45vw, 22vw" decorative />
-          </span>
-        </div>
-        <div className="layer fold-layers" data-depth="1">
-          <span className="frame frame--circle frame--lens">
-            <Photo slug="layers" sizes="(max-width: 820px) 40vw, 18vw" decorative />
-          </span>
-        </div>
-      </div>
-
-      {/* 05 — shape & proof */}
-      <div className="plate plate--shape">
-        <div className="layer shape-main" data-depth="0.3">
-          <span className="frame-shadow">
-            <span className="frame frame--arch" data-wipe>
-              <Photo slug="croissant-trio" sizes="(max-width: 820px) 80vw, 38vw" decorative />
-            </span>
-          </span>
-        </div>
-        <div className="layer shape-proof" data-depth="0.8">
-          <span className="frame frame--circle">
-            <Photo slug="kouign-amann" sizes="(max-width: 820px) 40vw, 18vw" decorative />
-          </span>
-        </div>
-      </div>
-
-      {/* 06 — oven */}
-      <div className="plate plate--oven">
-        <div className="layer oven-bg">
-          <Photo slug="baker-oven" sizes="100vw" decorative />
-        </div>
-        <div className="stage__glow" />
-        <div className="layer oven-baker" data-depth="0.7">
-          <span className="frame frame--soft">
-            <Photo slug="pain-au-chocolat" sizes="(max-width: 820px) 50vw, 24vw" decorative />
-          </span>
-        </div>
-      </div>
-
-      {/* 07 — reveal */}
-      <div className="plate plate--reveal">
-        <div className="layer reveal-arch" data-depth="0.3">
-          <span className="frame-shadow">
-            <span className="frame frame--arch" data-wipe>
-              <Photo slug="jam" sizes="(max-width: 820px) 80vw, 36vw" decorative />
-            </span>
-          </span>
-        </div>
-        <div className="layer reveal-cutout" data-depth="1">
-          <div className="cutout">
-            <Photo slug="croissant-cutout" sizes="(max-width: 820px) 70vw, 32vw" decorative />
+          <div className="steam">
+            <span />
+            <span />
+            <span />
           </div>
         </div>
       </div>

@@ -6,10 +6,12 @@ import { useScene } from './useScene'
 import { SectionProgress } from './SectionProgress'
 
 const FINAL_NOTES = [
-  { k: '72h', v: 'Slow, cold ferment' },
-  { k: '27', v: 'Sheets of butter' },
-  { k: '200°', v: 'Baked at dawn' },
+  { t: 'Proof', k: '72h', v: 'Slow, cold ferment' },
+  { t: 'Fold', k: '27', v: 'Sheets of butter' },
+  { t: 'Bake', k: '200°', v: 'Golden at dawn' },
 ]
+
+const SQUIGGLE = 'M2 12 C 14 2, 22 2, 30 10 S 46 18, 56 8 S 74 0, 84 10 S 102 18, 112 8 S 128 2, 136 10'
 
 /** All copy that rides on top of the pinned photo story. */
 export function StoryOverlay() {
@@ -53,6 +55,10 @@ export function StoryOverlay() {
       <ul className={`final-notes ${index === SCENES.length - 1 ? 'is-active' : ''}`} aria-hidden={index !== SCENES.length - 1}>
         {FINAL_NOTES.map((n, i) => (
           <li key={n.k} style={{ ['--i' as string]: i }}>
+            <em>{n.t}</em>
+            <svg viewBox="0 0 140 20" preserveAspectRatio="none" aria-hidden="true">
+              <path d={SQUIGGLE} />
+            </svg>
             <strong>{n.k}</strong>
             <span>{n.v}</span>
           </li>
