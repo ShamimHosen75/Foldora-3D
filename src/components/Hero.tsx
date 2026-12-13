@@ -7,7 +7,7 @@ export function Hero({ active }: { active: boolean }) {
   const s = SCENES[0]
   return (
     <div className={`scene-copy scene-copy--hero ${active ? 'is-active' : ''}`} aria-hidden={!active}>
-      <p className="eyebrow">Slow dough · Folded by hand · Baked at dawn</p>
+      <p className="eyebrow">Slow dough · Baked at dawn</p>
       <h1 className="display display--hero">
         <TitleLines lines={s.title} />
       </h1>
@@ -22,11 +22,8 @@ export function Hero({ active }: { active: boolean }) {
             scrollToTarget('#bakes')
           }}
         >
-          Explore Our Bakes <span aria-hidden="true">→</span>
+          Order pastries <span aria-hidden="true">→</span>
         </a>
-        <p className="aside-note">
-          <em>Made with patience. Folded with love.</em>
-        </p>
       </div>
     </div>
   )

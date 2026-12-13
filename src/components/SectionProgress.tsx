@@ -8,7 +8,7 @@ import { useScene } from './useScene'
  * right-edge vertical rail with numbered, clickable scene markers.
  */
 export function SectionProgress() {
-  const { index, started } = useScene()
+  const { index, started, quiet } = useScene()
   const fill = useRef<HTMLSpanElement>(null)
 
   useEffect(
@@ -24,7 +24,7 @@ export function SectionProgress() {
       <div className="section-number" aria-live="polite">
         <span className="visually-hidden">Scene {index + 1} of {SCENES.length}: </span>
         {SCENES.map((s, i) => (
-          <span key={s.id} className={`section-number__digit ${i === index ? 'is-active' : ''} ${i < index ? 'is-past' : ''}`} aria-hidden="true">
+          <span key={s.id} className={`section-number__digit ${i === index && !quiet ? 'is-active' : ''} ${i < index ? 'is-past' : ''}`} aria-hidden="true">
             {s.number}
           </span>
         ))}
@@ -33,11 +33,6 @@ export function SectionProgress() {
       <div className={`scroll-cue ${started ? 'is-hidden' : ''}`} aria-hidden="true">
         <span className="scroll-cue__line" />
         <span>Scroll to fold</span>
-      </div>
-
-      <div className="story-count" aria-hidden="true">
-        <span>{SCENES[index].number}</span> / {String(SCENES.length).padStart(2, '0')}
-        <em>{SCENES[index].label}</em>
       </div>
 
       <nav className="rail" aria-label="Story chapters">

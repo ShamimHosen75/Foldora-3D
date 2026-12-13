@@ -15,13 +15,13 @@ const SQUIGGLE = 'M2 12 C 14 2, 22 2, 30 10 S 46 18, 56 8 S 74 0, 84 10 S 102 18
 
 /** All copy that rides on top of the pinned photo story. */
 export function StoryOverlay() {
-  const { index } = useScene()
+  const { index, quiet } = useScene()
   return (
     <div className="story-overlay">
-      <Hero active={index === 0} />
+      <Hero active={index === 0 && !quiet} />
       {SCENES.slice(1).map((s, k) => {
         const i = k + 1
-        const active = index === i
+        const active = index === i && !quiet
         const final = s.id === 'reveal'
         return (
           <div
@@ -30,7 +30,7 @@ export function StoryOverlay() {
             aria-hidden={!active}
           >
             <p className="eyebrow">
-              <span className="eyebrow__num">{s.number}</span> {s.label}
+              {s.label}
             </p>
             <h2 className={`display ${final ? 'display--final' : ''}`}>
               <TitleLines lines={s.title} />
@@ -46,13 +46,13 @@ export function StoryOverlay() {
                   scrollToTarget('#bakes')
                 }}
               >
-                Explore Our Bakes <span aria-hidden="true">→</span>
+                Find your bake <span aria-hidden="true">→</span>
               </a>
             )}
           </div>
         )
       })}
-      <ul className={`final-notes ${index === SCENES.length - 1 ? 'is-active' : ''}`} aria-hidden={index !== SCENES.length - 1}>
+      <ul className={`final-notes ${index === SCENES.length - 1 && !quiet ? 'is-active' : ''}`} aria-hidden={index !== SCENES.length - 1}>
         {FINAL_NOTES.map((n, i) => (
           <li key={n.k} style={{ ['--i' as string]: i }}>
             <em>{n.t}</em>
