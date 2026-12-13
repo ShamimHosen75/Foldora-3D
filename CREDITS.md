@@ -1,6 +1,12 @@
 # Photo credits
 
-Every image on the Foldora site is a real photograph from [Wikimedia Commons](https://commons.wikimedia.org), used under the free licence shown. No image on the site is AI-generated.
+## Scroll story imagery (generated)
+
+The cut-out studio images in the scroll story (`public/assets/story/*.webp`: bowl, egg, butter, dough, rolled and laminated dough, raw and baked croissant, board, oven, plate) are AI-generated for Foldora with Google's Nano Banana image model, then cut out (rembg) and re-encoded as WebP. They are not photographs.
+
+## Photographs
+
+The photographs below are real photographs from [Wikimedia Commons](https://commons.wikimedia.org), used under the free licence shown.
 
 All photos were resized and re-encoded as WebP. Further changes are listed per photo. Where a photo is licensed CC BY-SA, our modified version (including the croissant cutout) is shared under the same licence.
 
